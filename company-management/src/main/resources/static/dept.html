@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html lang="zh-cn">
+<head>
+    <meta charset="UTF-8">
+    <title>哈基米责任有限公司员工管理系统 - 部门管理</title>
+    <style>
+        /* ...existing code from emp10.html的样式... */
+        body {
+            background: #f5f7fa;
+            font-family: 'Segoe UI', Arial, sans-serif;
+            margin: 0;
+        }
+        .header {
+            background: linear-gradient(90deg, #1976d2 0%, #26c6da 100%);
+            color: #fff;
+            padding: 18px 32px 18px 16px;
+            font-size: 26px;
+            font-weight: bold;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+        .logout-btn {
+            background: none;
+            border: none;
+            color: #fff;
+            font-size: 16px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+        }
+        .logout-btn i {
+            margin-right: 6px;
+        }
+        .container {
+            display: flex;
+            min-height: calc(100vh - 60px);
+        }
+        .sidebar {
+            width: 210px;
+            background: #fff;
+            box-shadow: 2px 0 8px rgba(0, 0, 0, 0.04);
+            padding-top: 24px;
+        }
+        .sidebar ul {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+        }
+        .sidebar li {
+            padding: 12px 32px;
+            color: #2d3a4b;
+            font-size: 16px;
+            cursor: pointer;
+            border-left: 4px solid transparent;
+            transition: background 0.2s, border-color 0.2s;
+        }
+        .sidebar li.active,
+        .sidebar li:hover {
+            background: #f5f7fa;
+            border-left: 4px solid #1976d2;
+            color: #1976d2;
+        }
+        .main {
+            flex: 1;
+            padding: 32px 32px 0 32px;
+        }
+        .main-title {
+            font-size: 22px;
+            font-weight: bold;
+            margin-bottom: 24px;
+            color: #2d3a4b;
+        }
+        .table {
+            width: 100%;
+            border-collapse: collapse;
+            background: #fff;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+        }
+        .table th,
+        .table td {
+            padding: 10px 8px;
+            border-bottom: 1px solid #f0f0f0;
+            text-align: center;
+            font-size: 15px;
+        }
+        .table th {
+            background: #f5f7fa;
+            color: #2d3a4b;
+        }
+        .table tr:last-child td {
+            border-bottom: none;
+        }
+        .btn-primary {
+            background: #1976d2;
+            color: #fff;
+            border: none;
+            border-radius: 5px;
+            padding: 8px 18px;
+            font-size: 15px;
+            cursor: pointer;
+            margin-left: 2px;
+            transition: background 0.2s;
+        }
+        .btn-primary:hover {
+            background: #1565c0;
+        }
+        .btn-danger {
+            background: #e53935;
+            color: #fff;
+            border: none;
+            border-radius: 5px;
+            padding: 8px 18px;
+            font-size: 15px;
+            cursor: pointer;
+            margin-left: 2px;
+            transition: background 0.2s;
+        }
+        .btn-danger:hover {
+            background: #b71c1c;
+        }
+        .table-actions button {
+            margin: 0 2px;
+            padding: 4px 12px;
+            font-size: 14px;
+        }
+        /* ...可根据需要补充其它样式... */
+    </style>
+</head>
+<body>
+    <div class="header">
+        <span>哈基米责任有限公司员工管理系统</span>
+        <button class="logout-btn" onclick="logout()"><i>⏻</i>退出登录</button>
+    </div>
+    <div class="container">
+        <nav class="sidebar">
+            <ul>
+                <li class="active" onclick="location.href='dept.html'">部门管理</li>
+                <li onclick="location.href='emp10.html'">员工管理</li>
+                <li onclick="location.href='report.html'">员工信息统计</li>
+            </ul>
+        </nav>
+        <main class="main">
+            <div class="main-title" style="display:flex;align-items:center;justify-content:space-between;">
+                <span>部门管理</span>
+                <button class="btn-primary" style="margin-bottom:0;" id="addDeptBtn">+ 新增部门</button>
+            </div>
+            <div id="tableWrap">
+                <table class="table" id="deptTable">
+                    <thead>
+                        <tr>
+                            <th>序号</th>
+                            <th>部门名称</th>
+                            <th>最后修改时间</th>
+                            <th>操作</th>
+                        </tr>
+                    </thead>
+                    <tbody id="deptTbody">
+                        <!-- 部门数据渲染区域 -->
+                    </tbody>
+                </table>
+            </div>
+        </main>
+    </div>
+    <!-- 删除确认弹窗 -->
+    <div id="delDeptModal" style="display:none;position:fixed;top:0;left:0;width:100vw;height:100vh;z-index:999;background:rgba(0,0,0,0.18);align-items:center;justify-content:center;">
+        <div style="background:#fff;border-radius:10px;min-width:340px;max-width:400px;padding:32px 28px 22px 28px;box-shadow:0 8px 32px rgba(25,118,210,0.12);position:relative;">
+            <span style="font-size:18px;font-weight:bold;color:#2d3a4b;">提示</span>
+            <button onclick="closeDelDeptModal()" style="position:absolute;top:12px;right:18px;font-size:22px;background:none;border:none;cursor:pointer;color:#888;">×</button>
+            <div style="margin:24px 0 28px 0;display:flex;align-items:center;">
+                <span style="color:#ff9800;font-size:22px;margin-right:10px;">&#9888;</span>
+                <span style="font-size:16px;color:#333;">此操作将永久删除该部门, 是否继续?</span>
+            </div>
+            <div style="text-align:right;">
+                <button onclick="closeDelDeptModal()" class="btn-primary" style="background:#f5f7fa;color:#333;border:1px solid #dbe2ea;margin-right:12px;">取消</button>
+                <button onclick="confirmDelDept()" class="btn-primary" style="background:#42a5f5;">确定</button>
+            </div>
+        </div>
+    </div>
+    <!-- 修改部门弹窗 -->
+    <div id="editDeptModal" style="display:none;position:fixed;top:0;left:0;width:100vw;height:100vh;z-index:999;background:rgba(0,0,0,0.18);align-items:center;justify-content:center;">
+        <div style="background:#fff;border-radius:10px;min-width:340px;max-width:400px;padding:32px 28px 22px 28px;box-shadow:0 8px 32px rgba(25,118,210,0.12);position:relative;">
+            <span style="font-size:20px;font-weight:bold;color:#2d3a4b;">修改部门</span>
+            <button onclick="closeEditDeptModal()" style="position:absolute;top:12px;right:18px;font-size:22px;background:none;border:none;cursor:pointer;color:#888;">×</button>
+            <form id="editDeptForm" autocomplete="off" style="margin-top:24px;">
+                <label style="display:flex;align-items:center;font-size:16px;color:#1976d2;font-weight:500;margin-bottom:10px;">
+                    <span style="color:#e53935;font-size:18px;margin-right:4px;">*</span>
+                    部门名称
+                </label>
+                <input type="text" id="editDeptName" name="name" required style="width:100%;padding:10px 12px;border:1px solid #dbe2ea;border-radius:7px;font-size:16px;margin-bottom:18px;box-sizing:border-box;">
+                <div style="text-align:right;">
+                    <button type="button" onclick="closeEditDeptModal()" class="btn-primary" style="background:#f5f7fa;color:#333;border:1px solid #dbe2ea;margin-right:12px;">取消</button>
+                    <button type="submit" class="btn-primary" style="background:#42a5f5;">确定</button>
+                </div>
+            </form>
+        </div>
+    </div>
+    <!-- 新增部门弹窗 -->
+    <div id="addDeptModal" style="display:none;position:fixed;top:0;left:0;width:100vw;height:100vh;z-index:999;background:rgba(0,0,0,0.18);align-items:center;justify-content:center;">
+        <div style="background:#fff;border-radius:10px;min-width:340px;max-width:400px;padding:32px 28px 22px 28px;box-shadow:0 8px 32px rgba(25,118,210,0.12);position:relative;">
+            <span style="font-size:20px;font-weight:bold;color:#2d3a4b;">新增部门</span>
+            <button onclick="closeAddDeptModal()" style="position:absolute;top:12px;right:18px;font-size:22px;background:none;border:none;cursor:pointer;color:#888;">×</button>
+            <form id="addDeptForm" autocomplete="off" style="margin-top:24px;">
+                <label style="display:flex;align-items:center;font-size:16px;color:#1976d2;font-weight:500;margin-bottom:10px;">
+                    <span style="color:#e53935;font-size:18px;margin-right:4px;">*</span>
+                    部门名称
+                </label>
+                <input type="text" id="addDeptName" name="name" required style="width:100%;padding:10px 12px;border:1px solid #dbe2ea;border-radius:7px;font-size:16px;margin-bottom:18px;box-sizing:border-box;">
+                <div style="text-align:right;">
+                    <button type="button" onclick="closeAddDeptModal()" class="btn-primary" style="background:#f5f7fa;color:#333;border:1px solid #dbe2ea;margin-right:12px;">取消</button>
+                    <button type="submit" class="btn-primary" style="background:#42a5f5;">确定</button>
+                </div>
+            </form>
+        </div>
+    </div>
+    <script>
+        // 自动带token的fetch
+        function authFetch(url, options = {}) {
+            const loginUser = JSON.parse(localStorage.getItem('loginUser') || '{}');
+            const token = loginUser.token;
+            options.headers = options.headers || {};
+            if (token) {
+                options.headers['Authorization'] = 'Bearer ' + token;
+            }
+            return fetch(url, options);
+        }
+        function logout() {
+            authFetch('http://localhost:8080/logout', { method: 'POST' }).then(() => {
+                window.location.href = '/login.html';
+            });
+        }
+        let delDeptId = null;
+        let editDeptId = null;
+        let editDeptOriginName = '';
+
+        function renderDeptTable(items) {
+            const tbody = document.getElementById('deptTbody');
+            tbody.innerHTML = items.map((dept, idx) => `
+                <tr>
+                    <td>${idx + 1}</td>
+                    <td>${dept.name}</td>
+                    <td>${dept.updateTime ? dept.updateTime.replace('T', ' ') : ''}</td>
+                    <td class="table-actions">
+                        <button class="btn-primary" onclick="showEditDeptModal(${dept.id}, '${dept.name.replace(/'/g, "\\'")}')">修改</button>
+                        <button class="btn-danger" onclick="showDelDeptModal(${dept.id})">删除</button>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        function showEditDeptModal(id, name) {
+            editDeptId = id;
+            editDeptOriginName = name;
+            document.getElementById('editDeptName').value = name;
+            document.getElementById('editDeptModal').style.display = 'flex';
+        }
+        function closeEditDeptModal() {
+            document.getElementById('editDeptModal').style.display = 'none';
+            editDeptId = null;
+            editDeptOriginName = '';
+            document.getElementById('editDeptForm').reset();
+        }
+        document.getElementById('editDeptForm').onsubmit = function(e) {
+            e.preventDefault();
+            const newName = document.getElementById('editDeptName').value.trim();
+            if (!newName) {
+                alert('部门名称不能为空');
+                return;
+            }
+            if (!editDeptId) return;
+            authFetch('http://localhost:8080/depts', {
+                method: 'PUT',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ id: editDeptId, name: newName })
+            })
+            .then(res => res.json())
+            .then(result => {
+                if (result.code === 1) {
+                    alert('更改成功');
+                    closeEditDeptModal();
+                    fetchDepts();
+                } else {
+                    alert('更改失败: ' + (result.msg || '未知错误'));
+                }
+            })
+            .catch(() => {
+                alert('网络错误，更改失败');
+            });
+        };
+        function showDelDeptModal(id) {
+            delDeptId = id;
+            document.getElementById('delDeptModal').style.display = 'flex';
+        }
+        function closeDelDeptModal() {
+            document.getElementById('delDeptModal').style.display = 'none';
+            delDeptId = null;
+        }
+        function confirmDelDept() {
+            if (!delDeptId) return;
+            authFetch(`http://localhost:8080/depts?id=${delDeptId}`, { method: 'DELETE' })
+                .then(res => res.json())
+                .then(result => {
+                    if (result.code === 1) {
+                        alert('删除成功');
+                        closeDelDeptModal();
+                        fetchDepts();
+                    } else {
+                        alert('删除失败: ' + (result.msg || '未知错误'));
+                        closeDelDeptModal();
+                    }
+                })
+                .catch(() => {
+                    alert('网络错误，删除失败');
+                    closeDelDeptModal();
+                });
+        }
+        function fetchDepts() {
+            authFetch('http://localhost:8080/depts')
+                .then(res => res.json())
+                .then(result => {
+                    if(result.code === 1){
+                        renderDeptTable(result.data || []);
+                    }else{
+                        alert('部门数据获取失败: ' + (result.msg || '未知错误'));
+                        renderDeptTable([]);
+                    }
+                }).catch(() => {
+                    alert('网络错误，请稍后重试');
+                    renderDeptTable([]);
+                });
+        }
+        window.onload = function () {
+            fetchDepts();
+        };
+        document.getElementById('addDeptBtn').onclick = function() {
+            document.getElementById('addDeptModal').style.display = 'flex';
+        };
+        function closeAddDeptModal() {
+            document.getElementById('addDeptModal').style.display = 'none';
+            document.getElementById('addDeptForm').reset();
+        }
+        document.getElementById('addDeptForm').onsubmit = function(e) {
+            e.preventDefault();
+            const name = document.getElementById('addDeptName').value.trim();
+            if (!name) {
+                alert('部门名称不能为空');
+                return;
+            }
+            authFetch('http://localhost:8080/depts', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ name })
+            })
+            .then(res => res.json())
+            .then(result => {
+                if (result.code === 1) {
+                    alert('添加成功');
+                    closeAddDeptModal();
+                    fetchDepts();
+                } else {
+                    alert('添加失败: ' + (result.msg || '未知错误'));
+                }
+            })
+            .catch(() => {
+                alert('网络错误，添加失败');
+            });
+        };
+    </script>
+</body>
+</html>

@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="zh-cn">
+<head>
+    <meta charset="UTF-8">
+    <title>哈基米责任有限公司员工管理系统 - 登录</title>
+    <style>
+        body {
+            background: #f5f7fa;
+            font-family: 'Segoe UI', Arial, sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+        }
+        .login-container {
+            background: #fff;
+            padding: 40px 32px;
+            border-radius: 10px;
+            box-shadow: 0 4px 24px rgba(0,0,0,0.08);
+            width: 350px;
+        }
+        .login-title {
+            text-align: center;
+            font-size: 22px;
+            font-weight: bold;
+            margin-bottom: 24px;
+            color: #2d3a4b;
+        }
+        .form-group {
+            margin-bottom: 18px;
+        }
+        label {
+            display: block;
+            margin-bottom: 6px;
+            color: #4a5a6a;
+        }
+        input[type="text"], input[type="password"] {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #dbe2ea;
+            border-radius: 5px;
+            font-size: 15px;
+        }
+        .login-btn {
+            width: 100%;
+            padding: 10px;
+            background: #1976d2;
+            color: #fff;
+            border: none;
+            border-radius: 5px;
+            font-size: 16px;
+            cursor: pointer;
+            margin-top: 10px;
+            transition: background 0.2s;
+        }
+        .login-btn:hover {
+            background: #1565c0;
+        }
+        .msg {
+            text-align: center;
+            margin-top: 16px;
+            color: #d32f2f;
+            font-size: 14px;
+            min-height: 20px;
+        }
+    </style>
+</head>
+<body>
+    <div class="login-container">
+        <div class="login-title">哈基米责任有限公司员工管理系统</div>
+        <form id="loginForm">
+            <div class="form-group">
+                <label for="username">用户名</label>
+                <input type="text" id="username" name="username" required autocomplete="username">
+            </div>
+            <div class="form-group">
+                <label for="password">密码</label>
+                <input type="password" id="password" name="password" required autocomplete="current-password">
+            </div>
+            <button type="submit" class="login-btn">登录</button>
+            <div class="msg" id="msg"></div>
+        </form>
+    </div>
+    <script>
+        document.getElementById('loginForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            const username = document.getElementById('username').value.trim();
+            const password = document.getElementById('password').value;
+            const msg = document.getElementById('msg');
+            msg.textContent = '';
+            try {
+                const response = await fetch('/login', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ username, password })
+                });
+                const result = await response.json();
+                if (result.code === 1) {
+                    // ✅ 将 loginInfo 存入 localStorage
+                    const loginInfo = result.data; // 假设后端返回结构为 { code: 1, data: { id, username, name, token } }
+                    localStorage.setItem('loginUser', JSON.stringify(loginInfo));
+                    
+                    msg.style.color = '#388e3c';
+                    msg.textContent = '登录成功，正在跳转...';
+                    setTimeout(() => {
+                        window.location.href = '/emp10.html';
+                    }, 1200);
+                } else {
+                    msg.style.color = '#d32f2f';
+                    msg.textContent = result.msg || '用户名或密码错误';
+                }
+            } catch (error) {
+                msg.style.color = '#d32f2f';
+                msg.textContent = '登录失败，请稍后重试';
+            }
+        });
+    </script>
+</body>
+</html>

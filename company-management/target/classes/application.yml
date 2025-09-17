@@ -1,0 +1,23 @@
+spring:
+  application:
+    name: software-developing
+
+  datasource:
+    url: jdbc:mysql://localhost:3306/developing
+    username: root
+    password: 10086wdphw
+  servlet:
+    multipart:
+      max-request-size: 100MB
+      max-file-size: 10MB
+
+mybatis:
+  configuration:
+    log-impl: org.apache.ibatis.logging.stdout.StdOutImpl
+    map-underscore-to-camel-case: true
+
+aliyun:
+  oss:
+    endpoint: oss-cn-beijing.aliyuncs.com
+    bucketName: java-ai-itwdphw
+    region: cn-beijing

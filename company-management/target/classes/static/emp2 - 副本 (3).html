@@ -1,0 +1,523 @@
+<!DOCTYPE html>
+<html lang="zh-cn">
+
+<head>
+    <meta charset="UTF-8">
+    <title>哈基米责任有限公司员工管理系统 - 员工管理</title>
+    <style>
+        body {
+            background: #f5f7fa;
+            font-family: 'Segoe UI', Arial, sans-serif;
+            margin: 0;
+        }
+
+        .header {
+            background: linear-gradient(90deg, #1976d2 0%, #26c6da 100%);
+            color: #fff;
+            padding: 18px 32px 18px 16px;
+            font-size: 26px;
+            font-weight: bold;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .logout-btn {
+            background: none;
+            border: none;
+            color: #fff;
+            font-size: 16px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+        }
+
+        .logout-btn i {
+            margin-right: 6px;
+        }
+
+        .container {
+            display: flex;
+            min-height: calc(100vh - 60px);
+        }
+
+        .sidebar {
+            width: 210px;
+            background: #fff;
+            box-shadow: 2px 0 8px rgba(0, 0, 0, 0.04);
+            padding-top: 24px;
+        }
+
+        .sidebar ul {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+        }
+
+        .sidebar li {
+            padding: 12px 32px;
+            color: #2d3a4b;
+            font-size: 16px;
+            cursor: pointer;
+            border-left: 4px solid transparent;
+            transition: background 0.2s, border-color 0.2s;
+        }
+
+        .sidebar li.active,
+        .sidebar li:hover {
+            background: #f5f7fa;
+            border-left: 4px solid #1976d2;
+            color: #1976d2;
+        }
+
+        .main {
+            flex: 1;
+            padding: 32px 32px 0 32px;
+        }
+
+        .main-title {
+            font-size: 22px;
+            font-weight: bold;
+            margin-bottom: 24px;
+            color: #2d3a4b;
+        }
+
+        .form-bar {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 18px;
+        }
+
+        .form-bar input,
+        .form-bar select {
+            padding: 8px 10px;
+            border: 1px solid #dbe2ea;
+            border-radius: 5px;
+            font-size: 15px;
+        }
+
+        .form-bar label {
+            margin-right: 4px;
+            color: #4a5a6a;
+        }
+
+        .form-bar button {
+            padding: 8px 18px;
+            border: none;
+            border-radius: 5px;
+            font-size: 15px;
+            cursor: pointer;
+            margin-left: 2px;
+        }
+
+        .btn-primary {
+            background: #1976d2;
+            color: #fff;
+        }
+
+        .btn-primary:hover {
+            background: #1565c0;
+        }
+
+        .btn-danger {
+            background: #e53935;
+            color: #fff;
+        }
+
+        .btn-danger:hover {
+            background: #b71c1c;
+        }
+
+        .table {
+            width: 100%;
+            border-collapse: collapse;
+            background: #fff;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+        }
+
+        .table th,
+        .table td {
+            padding: 10px 8px;
+            border-bottom: 1px solid #f0f0f0;
+            text-align: center;
+            font-size: 15px;
+        }
+
+        .table th {
+            background: #f5f7fa;
+            color: #2d3a4b;
+        }
+
+        .table tr:last-child td {
+            border-bottom: none;
+        }
+
+        .table img {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+        }
+
+        .pagination {
+            margin: 18px 0 0 0;
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+            gap: 8px;
+            font-size: 15px;
+        }
+
+        .pagination button {
+            background: #fff;
+            border: 1px solid #dbe2ea;
+            border-radius: 4px;
+            padding: 4px 10px;
+            cursor: pointer;
+        }
+
+        .pagination button.active {
+            background: #1976d2;
+            color: #fff;
+            border-color: #1976d2;
+        }
+
+        .pagination button:disabled {
+            color: #aaa;
+            cursor: not-allowed;
+        }
+
+        .table-actions button {
+            margin: 0 2px;
+            padding: 4px 12px;
+            font-size: 14px;
+        }
+
+        @media (max-width: 900px) {
+            .container {
+                flex-direction: column;
+            }
+
+            .sidebar {
+                width: 100%;
+                box-shadow: none;
+            }
+
+            .main {
+                padding: 16px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="header">
+        <span>哈基米责任有限公司员工管理系统</span>
+        <button class="logout-btn" onclick="logout()"><i>⏻</i>退出登录</button>
+    </div>
+    <div class="container">
+        <nav class="sidebar">
+            <ul>
+                <li>部门管理</li>
+                <li class="active">员工管理</li>
+            </ul>
+        </nav>
+        <main class="main">
+            <div class="main-title">员工管理</div>
+            <form id="searchForm" class="form-bar">
+                <label for="name">姓名</label>
+                <input type="text" id="name" name="name" placeholder="请输入员工姓名">
+                <label for="gender">性别</label>
+                <select id="gender" name="gender">
+                    <option value="">请选择</option>
+                    <option value="1">男</option>
+                    <option value="2">女</option>
+                </select>
+                <label for="begin">入职日期</label>
+                <input type="date" id="begin" name="begin">
+                <span>至</span>
+                <input type="date" id="end" name="end">
+                <button type="submit" class="btn-primary" id="searchBtn">查询</button>
+                <button type="button" class="btn-primary" onclick="resetForm()">清空</button>
+            </form>
+            <div style="margin-bottom: 12px;">
+                <button id="addEmpBtn" class="btn-primary">新建员工</button>
+                <button class="btn-danger">批量删除</button>
+            </div>
+            <div id="tableWrap">
+                <table class="table" id="empTable">
+                    <thead>
+                        <tr>
+                            <th><input type="checkbox" id="selectAll"></th>
+                            <th>姓名</th>
+                            <th>性别</th>
+                            <th>头像</th>
+                            <th>部门名称</th>
+                            <th>职位</th>
+                            <th>入职日期</th>
+                            <th>最后操作时间</th>
+                            <th>操作</th>
+                        </tr>
+                    </thead>
+                    <tbody id="empTbody">
+                        <!-- 员工数据渲染区域 -->
+                    </tbody>
+                </table>
+            </div>
+            <div class="pagination" id="pagination">
+                <!-- 分页控件渲染区域 -->
+            </div>
+        </main>
+    </div>
+    <div id="addEmpModal" style="display:none;position:fixed;top:0;left:0;width:100vw;height:100vh;background:rgba(0,0,0,0.2);z-index:999;align-items:center;justify-content:center;">
+        <div style="background:#fff;padding:32px 40px 24px 40px;border-radius:8px;min-width:800px;max-width:900px;position:relative;">
+            <div style="font-size:22px;font-weight:bold;margin-bottom:24px;">新增员工</div>
+            <button onclick="closeAddEmpModal()" style="position:absolute;top:18px;right:18px;font-size:22px;background:none;border:none;cursor:pointer;">×</button>
+            <form id="addEmpForm" autocomplete="off">
+                <div style="display:flex;gap:32px;flex-wrap:wrap;">
+                    <div style="flex:1;min-width:320px;">
+                        <label>* 用户名</label><input name="username" required placeholder="请输入员工用户名，2-20个字" style="width:100%;margin-bottom:12px;">
+                        <label>* 性别</label>
+                        <select name="gender" required style="width:100%;margin-bottom:12px;">
+                            <option value="">请选择性别</option>
+                            <option value="1">男</option>
+                            <option value="2">女</option>
+                        </select>
+                        <label>职位</label>
+                        <select name="job" required style="width:100%;margin-bottom:12px;">
+                            <option value="">请选择职位</option>
+                            <option value="1">部门经理</option>
+                            <option value="2">讲师</option>
+                            <option value="3">助教</option>
+                            <option value="4">教研总监</option>
+                            <option value="5">咨询师</option>
+                        </select>
+                        <label>所属部门</label>
+                        <select name="deptId" required style="width:100%;margin-bottom:12px;">
+                            <option value="">请选择部门</option>
+                            <option value="1">咨询部</option>
+                            <option value="2">教研部</option>
+                            <option value="3">市场部</option>
+                        </select>
+                        <label>头像</label>
+                        <input name="image" placeholder="头像URL" style="width:100%;margin-bottom:12px;">
+                    </div>
+                    <div style="flex:1;min-width:320px;">
+                        <label>* 姓名</label><input name="name" required placeholder="请输入员工姓名，2-10个字" style="width:100%;margin-bottom:12px;">
+                        <label>* 手机号</label><input name="phone" required pattern="^1[3-9]\d{9}$" placeholder="请输入员工手机号" style="width:100%;margin-bottom:12px;">
+                        <label>薪资</label><input name="salary" type="number" min="0" placeholder="请输入员工薪资" style="width:100%;margin-bottom:12px;">
+                        <label>入职日期</label><input name="entryDate" type="date" required style="width:100%;margin-bottom:12px;">
+                    </div>
+                </div>
+                <div style="margin:18px 0 8px 0;font-weight:bold;">工作经历 <button type="button" onclick="addExprRow()" style="background:#43c463;color:#fff;border:none;padding:4px 12px;border-radius:4px;cursor:pointer;">+ 添加工作经历</button></div>
+                <div id="exprListWrap"></div>
+                <div style="margin-top:24px;text-align:right;">
+                    <button type="button" onclick="closeAddEmpModal()" class="btn-danger" style="margin-right:18px;">取消</button>
+                    <button type="submit" class="btn-primary">保存</button>
+                </div>
+            </form>
+        </div>
+    </div>
+    <script>
+        let page = 1;
+        let pageSize = 10;
+
+        function fetchEmps(params = {}) {
+            const urlParams = new URLSearchParams({ page, pageSize, ...params });
+            const baseUrl = 'http://localhost:8080'; // 后端地址
+            fetch(`${baseUrl}/emps?` + urlParams.toString())
+                .then(res => {
+                    if (!res.ok) {
+                        throw new Error(`请求失败，状态码: ${res.status}`);
+                    }
+                    return res.json();
+                })
+                .then(response => {
+                    if (response.code === 1) {
+                        console.log('后端返回数据:', response);
+                        const pageData = response.data || { rows: [], total: 0 };
+                        renderTable(pageData.rows);
+                        renderPagination(pageData.total);
+                    } else {
+                        console.warn('接口业务失败:', response.msg);
+                        alert(`查询失败: ${response.msg}`);
+                        renderTable([]);
+                        renderPagination(0);
+                    }
+                })
+                .catch(err => {
+                    console.error('请求异常:', err);
+                    alert('网络错误，请稍后重试');
+                    renderTable([]);
+                    renderPagination(0);
+                });
+        }
+
+        function renderTable(items) {
+            const tbody = document.getElementById('empTbody');
+            const jobMap = {
+                1: "部门经理",
+                2: "讲师",
+                3: "助教",
+                4: "教研总监",
+                5: "咨询师"
+            };
+            tbody.innerHTML = items.map(emp => `
+                <tr>
+                    <td><input type="checkbox" class="rowCheck"></td>
+                    <td>${emp.name || ''}</td>
+                    <td>${emp.gender === 1 ? '男' : emp.gender === 2 ? '女' : '未知'}</td>
+                    <td><img src="${emp.image || 'https://cdn.jsdelivr.net/gh/itxianyao/static@main/avatar.png'}" alt="员工头像"></td>
+                    <td>${emp.deptName || '未分配部门'}</td>
+                    <td>${emp.job !== null ? (jobMap[emp.job] || '未知职位') : '未设置职位'}</td>
+                    <td>${emp.entryDate || ''}</td>
+                    <td>${emp.updateTime ? emp.updateTime.replace('T', ' ') : ''}</td>
+                    <td class="table-actions">
+                        <button class="btn-primary">编辑</button>
+                        <button class="btn-danger">删除</button>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        function renderPagination(total) {
+            const totalPages = Math.ceil(total / pageSize);
+            const pag = document.getElementById('pagination');
+            let html = `共${total}条 <select id="pageSizeSel">`;
+            [10, 20, 30, 50].forEach(sz => {
+                html += `<option value="${sz}"${sz == pageSize ? ' selected' : ''}>${sz}条/页</option>`;
+            });
+            html += `</select>`;
+            html += `<button ${page == 1 ? 'disabled' : ''} onclick="gotoPage(${page - 1})">&lt;</button>`;
+            for (let i = 1; i <= totalPages; i++) {
+                if (i == page || i <= 3 || i > totalPages - 2) {
+                    html += `<button class="${i == page ? 'active' : ''}" onclick="gotoPage(${i})">${i}</button>`;
+                } else if (i == 4 && page > 4) {
+                    html += '...';
+                }
+            }
+            html += `<button ${page == totalPages ? 'disabled' : ''} onclick="gotoPage(${page + 1})">&gt;</button>`;
+            html += ` 前往 <input type="number" id="gotoInput" min="1" max="${totalPages}" value="${page}" style="width:40px;"> 页`;
+            pag.innerHTML = html;
+            document.getElementById('pageSizeSel').onchange = function () {
+                pageSize = +this.value;
+                page = 1;
+                submitSearch();
+            };
+            document.getElementById('gotoInput').onchange = function () {
+                let val = +this.value;
+                if (val >= 1 && val <= totalPages) {
+                    gotoPage(val);
+                }
+            };
+        }
+
+        function gotoPage(p) {
+            page = p;
+            submitSearch();
+        }
+
+        function submitSearch() {
+            const form = document.getElementById('searchForm');
+            const params = Object.fromEntries(new FormData(form).entries());
+            fetchEmps(params);
+        }
+
+        function resetForm() {
+            document.getElementById('searchForm').reset();
+            page = 1;
+            submitSearch();
+        }
+
+        function logout() {
+            fetch('http://localhost:8080/logout', { method: 'POST' }).then(() => {
+                window.location.href = '/login.html';
+            });
+        }
+
+        function closeAddEmpModal(){
+            document.getElementById('addEmpModal').style.display = 'none';
+            document.getElementById('addEmpForm').reset();
+            document.getElementById('exprListWrap').innerHTML = '';
+        }
+
+        function addExprRow(){
+            const wrap = document.getElementById('exprListWrap');
+            const idx = wrap.children.length;
+            const div = document.createElement('div');
+            div.style = 'display:flex;gap:8px;margin-bottom:8px;align-items:center;';
+            div.innerHTML = `
+                <input name="begin" type="date" required style="width:120px;">
+                <span>至</span>
+                <input name="end" type="date" required style="width:120px;">
+                <input name="company" required placeholder="请输入公司名称" style="width:180px;">
+                <input name="job" required placeholder="请输入职位" style="width:120px;">
+                <button type="button" onclick="this.parentNode.remove()" style="background:#e53935;color:#fff;border:none;padding:4px 8px;border-radius:4px;cursor:pointer;">- 删除</button>
+            `;
+            wrap.appendChild(div);
+        }
+
+        // 页面加载完成后进行事件绑定
+        window.onload = function () {
+            // 初始查询
+            submitSearch();
+            
+            // 所有事件绑定集中在这里
+            document.getElementById('searchForm').onsubmit = function (e) {
+                e.preventDefault();
+                page = 1;
+                submitSearch();
+            };
+
+            document.getElementById('addEmpForm').onsubmit = function(e){
+                e.preventDefault();
+                const fd = new FormData(this);
+                const emp = {
+                    image: fd.get('image'),
+                    username: fd.get('username'),
+                    name: fd.get('name'),
+                    gender: Number(fd.get('gender')),
+                    job: Number(fd.get('job')),
+                    entryDate: fd.get('entryDate'),
+                    deptId: Number(fd.get('deptId')),
+                    phone: fd.get('phone'),
+                    salary: fd.get('salary') ? Number(fd.get('salary')) : undefined,
+                    exprList: []
+                };
+                
+                const exprRows = document.getElementById('exprListWrap').children;
+                for(let row of exprRows){
+                    const company = row.querySelector('input[name="company"]').value;
+                    const job = row.querySelector('input[name="job"]').value;
+                    const begin = row.querySelector('input[name="begin"]').value;
+                    const end = row.querySelector('input[name="end"]').value;
+                    emp.exprList.push({ company, job, begin, end });
+                }
+
+                fetch('http://localhost:8080/emps', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(emp)
+                }).then(res => res.json())
+                .then(result => {
+                    if(result.code === 1){
+                        alert('保存成功');
+                        closeAddEmpModal();
+                        submitSearch();
+                    }else{
+                        alert('保存失败：' + (result.msg || '未知错误'));
+                    }
+                }).catch(err => {
+                    alert('保存失败：网络错误');
+                });
+            };
+
+            // 新增员工按钮事件绑定
+            document.getElementById('addEmpBtn').onclick = function() {
+                document.getElementById('addEmpModal').style.display = 'flex';
+            };
+        };
+    </script>
+</body>
+
+</html>
